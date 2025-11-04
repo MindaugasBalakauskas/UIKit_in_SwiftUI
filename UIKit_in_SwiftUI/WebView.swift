@@ -12,6 +12,7 @@ import WebKit
 struct WebView: UIViewRepresentable {
     
     let url: URL
+    var navigationPolicy: ((WKNavigationAction) -> WKNavigationActionPolicy)? = nil
     
     func makeUIView(context: Context) -> WKWebView {
         let webWiew = WKWebView()
@@ -23,11 +24,22 @@ struct WebView: UIViewRepresentable {
         webView.load(URLRequest(url: url))
     }
     func makeCoordinator() -> Coordinator {
-        Coordinator()
+        Coordinator(self)
     }
     class Coordinator: NSObject, WKNavigationDelegate {
-        func vebWiew(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
-            decisionHandler(.allow)
+        var parent: WebView
+        init(_ parent: WebView){
+            self.parent = parent
         }
+        private func vebWiew(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+            decisionHandler(parent.navigationPolicy?(navigationAction) ?? .allow)
+        }
+    }
+}
+extension WebView {
+    func set(navigationPolicy: @escaping (WKNavigationAction) -> WKNavigationActionPolicy) -> WebView {
+        var copy = self
+        copy.navigationPolicy = navigationPolicy
+        return copy
     }
 }

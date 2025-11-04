@@ -6,10 +6,14 @@
 //
 
 import SwiftUI
+import WebKit
 
 struct ContentView: View {
     var body: some View {
         WebView(url: URL(string: "https://www.apple.com")!)
+            .set(navigationPolicy: { navigationAction in
+                navigationAction.navigationType == .linkActivated ? .cancel : .allow
+            })
             .padding()
     }
 }
